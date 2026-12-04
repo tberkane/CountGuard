@@ -35,7 +35,7 @@ Requires the `[bayes]` extra.
 
 ::: countguard.metrics
     options:
-      members: [Privacy, assess, privacy, best_privacy, luck_floor, privacy_from_attack, privacy_from_dp, dp_guesses, Queries, make_queries, answer, accuracy_loss, in_box]
+      members: [Privacy, assess, privacy, best_privacy, privacy_from_attack, privacy_from_dp, dp_guesses, Queries, make_queries, answer, accuracy_loss, in_box]
 
 ## Privacy-utility frontier
 

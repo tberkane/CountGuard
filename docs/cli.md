@@ -9,7 +9,7 @@ to `--report FILE`. Each report starts with a **provenance** block:
 
 ```json
 "provenance": {
-  "tool": "countguard", "version": "0.1.0", "command": "audit",
+  "tool": "countguard", "version": "0.1.1", "command": "audit",
   "created": "2026-11-16T21:16:25+00:00",
   "inputs": [{"path": "cube.csv", "sha256": "633f5ab4…"}],
   "parameters": {"k": 10, "threat": "known_support", "vars": ["race", "sex", …]}

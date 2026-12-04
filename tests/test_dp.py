@@ -3,7 +3,7 @@ import pytest
 
 from countguard import SUBCUBE_8, Cube, kidney_cohort
 from countguard.mechanisms import DiscreteGaussian, workload
-from countguard.metrics import luck_floor, privacy
+from countguard.metrics import privacy
 from countguard.synth import LEVELS
 
 
@@ -23,11 +23,9 @@ def test_dp_nonnegative_consistent_and_within_budget(cube8, rho, order):
     assert not rel.exact
 
 
-def test_luck_floor_and_risk_definitions():
-    x = np.array([1, 1, 1, 2, 2, 5, 40, 0, 0])  # n = 52
-    floor, v = luck_floor(x)
-    assert v == 5 and floor == pytest.approx(5 / 52)  # one 5-patient group (5) beats 2+2 (4) and 1+1+1 (3)
+def test_risk_definition():
+    x = np.array([1, 1, 1, 2, 2, 5, 40, 0, 0])  # n = 52; the six groups of 1-9 hold 12 patients
     p = privacy(x, guess=x.copy(), exact=np.ones_like(x, dtype=bool))
-    assert p.raw == pytest.approx(12 / 52) and p.risk == pytest.approx(7 / 52) and p.certain == 6
-    p0 = privacy(x, guess=np.full_like(x, 5))
-    assert p0.risk == 0.0
+    assert p.risk == pytest.approx(12 / 52) and p.certain == 6  # every small count recovered
+    p5 = privacy(x, guess=np.full_like(x, 5))
+    assert p5.risk == pytest.approx(5 / 52) and p5.certain == 0  # only the 5-patient group is right; 40 is not small

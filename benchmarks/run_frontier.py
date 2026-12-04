@@ -7,7 +7,7 @@
 every other point is kept as is. Ids are renumbered in grid order; the Pareto set and the
 recommendation are recomputed. DP draws are seeded (DP_SEED), so reruns are reproducible.
 
-Note: the JSON shipped with v0.1.0 predates seeding; its DP points (and its four
+Note: the shipped JSON predates seeding; its DP points (and its four
 round-to-3/5/10/20 rules) come from the 2026-11-14/16 runs.
 """
 

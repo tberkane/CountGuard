@@ -146,9 +146,6 @@ def sweep(
             pt |= {
                 "risk": float(np.median(risks)),
                 "loss": float(np.median(losses)),
-                "raw": float(np.median([r[0]["raw"] for r in rs])),
-                "floor": p0["floor"],
-                "floor_value": p0["floor_value"],
                 "strategy": p0["strategy"],
                 "certain": 0,
                 "reps": [[float(a), float(b)] for a, b in zip(risks, losses, strict=True)],
@@ -166,9 +163,6 @@ def sweep(
             pt |= {
                 "risk": ks["risk"],
                 "loss": ks["loss"]["median_rel_error"],
-                "raw": ks["raw"],
-                "floor": ks["floor"],
-                "floor_value": ks["floor_value"],
                 "certain": ks["certain"],
                 "strategy": ks["strategy"],
                 "params": _params(m),

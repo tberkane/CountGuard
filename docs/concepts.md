@@ -29,18 +29,13 @@ Every step is a sound deduction, so the true count always lies within the bounds
 **Small group**: an atomic cell with **1–9** true patients. This is fixed at 1–9 whatever the
 rule's own *k*, so rules with different thresholds are scored on the same patients.
 
-**Raw risk**: the share of *all* patients who are in a small group whose exact size the attacker
-gets right.
+**Re-identification risk**: the share of *all* patients who are in a small group whose exact size
+the attacker recovers. An exact small count is a step toward re-identifying those patients.
 
 **Attacker's guess** for each cell: the exact value when the bounds meet (min = max). Otherwise the
 attacker uses whichever of two simple rules scores better on that release: the midpoint of
 [min, max], or the smallest value ≥ 1 in it. For DP releases the attacker reads the released,
 consistent estimate, rounded, either as is or raised to at least 1.
-
-**Luck floor**: the share a blind attacker gets right by guessing one fixed value (the best in
-hindsight, usually 1) for every small group, with no table at all.
-
-$$\text{risk} = \max(0,\ \text{raw} - \text{luck floor})$$
 
 **Certain recoveries**: small groups whose size is mathematically forced (min = max). Under DP
 there are none.
@@ -69,4 +64,4 @@ If none does, it picks the setting closest to meeting them and says so.
 
 - The audit covers the attacks described here. It is not a proof that no other attack exists.
 - Scores depend on the cohort: the same rule can be safe for 20,000 patients and unsafe for 285.
-- v0.1.0 results are on synthetic cohorts only.
+- v0.1.1 results are on synthetic cohorts only.

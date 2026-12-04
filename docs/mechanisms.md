@@ -70,8 +70,8 @@ attacker; DP figures are medians over 20 noise draws):
 
 | | n = 285 | n = 20,000 |
 |---|---|---|
-| Suppression, k = 10 | risk 42.1%, loss 0%; 72 of 82 small groups forced | risk 4.9%, loss 0%; all 436 forced |
-| Suppression, k = 5 … 50 | risk 45% → 22%, loss 0% → 108% | risk 4.9% for every k (subtraction recovers every small group) |
-| Generalization, no race and no sex | risk 19.3%, loss 19.6% | risk 0.95%, loss 8.7% |
-| DP, ρ = 1 | risk 2.1%, loss 9.9% (closest to the targets) | risk 0.14%, loss 0.5% (meets both) |
-| Settings meeting both targets | none | every DP budget from ρ = 0.05 to 5 |
+| Suppression, k = 10 | risk 57.9%, loss 0%; 72 of 82 small groups forced | risk 5.9%, loss 0%; all 436 forced |
+| Suppression, k = 5 … 50 | risk 60% → 38%, loss 0% → 108% | risk 5.9% for every k (subtraction recovers every small group) |
+| Generalization, no race and no sex | risk 23.5%, loss 19.6% | risk 1.09%, loss 8.7% |
+| DP, ρ = 1 | risk 17.9%, loss 9.9% (closest to the targets) | risk 1.12%, loss 0.5% (just misses the risk target) |
+| Settings meeting both targets | none | DP ρ = 0.05 and 0.1 (risk 0.96–0.98%, loss 0.9–1.2%) |

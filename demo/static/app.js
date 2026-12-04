@@ -200,11 +200,8 @@ function renderStep1() {
   // generalization is judged on the released (merged) groups, so it has its own count of small groups
   const small = p.small_groups ?? d.cohort.small_cells_1_9;
   $('[data-c="certain"]').innerHTML = `${fmtInt(p.certain)}<span class="of"> / ${fmtInt(small)}</span>`;
-  $('[data-c="risk"]').textContent = pct(Math.max(0, p.raw - p.floor));
-  // risk = share of the whole cohort sitting in a small group whose size the attacker guesses right,
-  // minus the share a blind guess (the same size for every small group) would already get
-  const p1 = (x) => Math.round(100 * x) + "%";
-  $('[data-c="riskwhy"]').textContent = `${p1(p.raw)} of patients correctly sized − ${p1(p.floor)} by blind guessing`;
+  // risk = share of the whole cohort sitting in a group of 1-9 whose exact count the attacker recovers
+  $('[data-c="risk"]').textContent = pct(p.risk);
   $('[data-c="loss"]').textContent = pct(p.loss);
   drawFrontier($("#a-chart"), d, { sel: p.id, compact: true, onSelect: (id) => select(id) });
   $("#a-flegend").innerHTML = FAM_ORDER.map((f) => `<span>${mkSwatch(f)}${FAM[f].name}</span>`).join("") +

@@ -2,15 +2,13 @@
 
 Re-identification risk
     Share of ALL cohort patients who sit in a small group (true atomic count
-    1-9) whose exact size the attacker gets right, minus the share the luck
-    floor gets right. The luck floor guesses one fixed value for every small
-    group, the value that would score best in hindsight (usually 1).
+    1-9) whose exact size the attacker recovers: an exact small count is a
+    step toward re-identifying those patients.
     Attacker's guess: exact value when min = max; otherwise the better (in
     hindsight, per release) of two simple rules: the midpoint of [min, max],
     or the smallest value >= 1 in it. Under DP: the released (noisy,
     consistent) count, rounded, as is or raised to at least 1, whichever
-    scores better. (Changed 2026-11-14: the midpoint / plain-rounding rules
-    alone lost to the luck floor and showed DP as exactly 0.)
+    scores better.
 Certain recoveries
     Small groups whose exact size is mathematically forced (min = max).
     Always 0 under DP.
@@ -40,10 +38,7 @@ TARGET_LOSS = 0.05  # UH3 milestone: accuracy loss < 5%
 class Privacy:
     """Re-identification scores of one release (see the module docstring for definitions)."""
 
-    risk: float  # raw - floor, clipped at 0
-    raw: float  # share of patients in correctly-guessed small groups
-    floor: float  # luck floor share
-    floor_value: int  # the fixed guess the luck floor uses
+    risk: float  # share of all patients in small groups whose exact count is recovered
     certain: int  # small groups forced exactly
     small_groups: int
     patients_in_small: int
@@ -54,40 +49,24 @@ class Privacy:
         return self.__dict__.copy()
 
 
-def luck_floor(x: np.ndarray, k: int = 10) -> tuple[float, int]:
-    """Share of all patients a blind attacker sizes correctly by guessing one fixed value
-    (the best in hindsight) for every small group, and that value."""
-    small = (x >= 1) & (x < k)
-    n = x.sum()
-    best, val = 0.0, 1
-    for v in range(1, k):
-        s = x[small & (x == v)].sum() / n
-        if s > best:
-            best, val = float(s), v
-    return best, val
-
-
 def privacy(x: np.ndarray, guess: np.ndarray, exact: np.ndarray | None = None, k: int = 10) -> Privacy:
     """Score one point guess per atomic cell against the true counts x."""
     small = (x >= 1) & (x < k)
     n = x.sum()
     hit = small & (guess == x)
-    raw = float(x[hit].sum() / n)
-    floor, fv = luck_floor(x, k)
+    risk = float(x[hit].sum() / n)
     certain = int((small & exact).sum()) if exact is not None else 0
-    return Privacy(
-        max(0.0, raw - floor), raw, floor, fv, certain, int(small.sum()), int(x[small].sum()), int(hit.sum())
-    )
+    return Privacy(risk, certain, int(small.sum()), int(x[small].sum()), int(hit.sum()))
 
 
 def best_privacy(x: np.ndarray, guesses: dict, exact: np.ndarray | None = None, k: int = 10) -> Privacy:
     """Credit the attacker with whichever simple guessing rule scores better on this release
-    (an auditor's view; the luck floor is a hindsight-best fixed guess in the same spirit)."""
+    (an auditor's view)."""
     best: Privacy | None = None
     for name, g in guesses.items():
         p = privacy(x, g, exact, k)
         p.strategy = name
-        if best is None or p.raw > best.raw:
+        if best is None or p.risk > best.risk:
             best = p
     if best is None:
         raise ValueError("no guesses to score")

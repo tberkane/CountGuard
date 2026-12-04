@@ -53,7 +53,7 @@ countguard audit cube.csv --k 10 --cohort cohort.csv
 "attack":   {"threat": "known_support", "seconds": 0.12, "atomic_cells": 3072, "unknowns": 87,
              "exactly_determined": 77, ...},
 "exposure": {"small_groups_forced": 72, "patients_in_forced_groups": 154, "share_of_patients": 0.54},
-"risk":     {"risk": 0.421, "raw": 0.579, "floor": 0.158, "certain": 72, "small_groups": 82, ...,
+"risk":     {"risk": 0.579, "certain": 72, "small_groups": 82, ...,
              "target": 0.01, "meets_target": false}
 ```
 
@@ -89,7 +89,7 @@ from countguard.synth import KIDNEY_VARS, LEVELS
 
 cube = Cube.from_records(kidney_cohort(285, seed=2), KIDNEY_VARS, LEVELS)
 privacy, attack = assess(cube, Suppress(10).apply(cube), threat="known_support")
-print(privacy.risk, privacy.certain)  # 0.42..., 72
+print(privacy.risk, privacy.certain)  # 0.57..., 72
 
 release = Pipeline(noise=DiscreteGaussian(rho=1.0), threshold=Suppress(10)).apply(cube)
 ```
