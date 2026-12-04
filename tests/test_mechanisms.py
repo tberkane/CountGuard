@@ -52,7 +52,7 @@ def test_generalize_dp_round(cube6):
     p, res = assess(cube6, rel)
     assert res is None and 0 <= p.risk <= 1 and p.certain == 0
     loss = accuracy_loss(cube6, rel, make_queries(cube6, n_queries=100))
-    assert loss["median_rel_error"] >= 0
+    assert 0 <= loss["loss"] and loss["n_queries"] == 100
 
 
 def test_range_display_tells_reader_more(cube6):

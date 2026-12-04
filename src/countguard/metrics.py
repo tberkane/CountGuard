@@ -16,8 +16,12 @@ Small group
     Fixed at true count 1-9 (k=10 in these functions) whatever the release's
     own threshold, so rules with different k are scored on the same patients.
 Accuracy loss
-    Median relative error over ~500 fixed feasibility queries (1-3
-    conditions). A withheld answer is read as the midpoint of 1..k-1.
+    Floored error: the mean over ~500 fixed feasibility queries (1-3
+    conditions) of min(1, |released - true| / max(true, 10)). Errors on
+    large counts are relative; errors on counts below 10 are measured
+    against 10, so withholding a small count costs less than half; an answer
+    off by more than the count itself is as useless as no answer and costs 1.
+    A withheld answer is read as the midpoint of 1..k-1.
 """
 
 from __future__ import annotations
@@ -32,6 +36,7 @@ from .mechanisms import Release
 
 TARGET_RISK = 0.01  # UH3 milestone: re-identification risk < 1%
 TARGET_LOSS = 0.05  # UH3 milestone: accuracy loss < 5%
+LOSS_FLOOR = 10  # errors on counts below this are measured against it
 
 
 @dataclass
@@ -204,16 +209,18 @@ def answer(rel: Release, q: Queries, fine: Schema) -> np.ndarray:
 
 
 def accuracy_loss(cube: Cube, rel: Release, q: Queries) -> dict:
-    """Median and mean relative error of the released answers, and the share withheld."""
+    """Floored error of the released answers: mean of min(1, |released - true| / max(true, 10))."""
     truth = cube.rows[q.rows].astype(float)
     est = answer(rel, q, cube.schema)
-    rel_err = np.abs(est - truth) / truth
-    return {
-        "median_rel_error": float(np.median(rel_err)),
-        "mean_rel_error": float(rel_err.mean()),
-        "share_withheld": float(np.mean(np.isnan(rel.shown[q.rows]))) if rel.f2c is None else None,
-        "n_queries": len(q.rows),
-    }
+    err = np.minimum(1.0, np.abs(est - truth) / np.maximum(truth, LOSS_FLOOR))
+    return {"loss": float(err.mean()), "n_queries": len(q.rows)}
+
+
+def distance_to_target(
+    risk: float, loss: float, risk_target: float = TARGET_RISK, loss_target: float = TARGET_LOSS
+) -> float:
+    """How far a release is from meeting both targets (0 if it meets them), in multiples of each target."""
+    return max(0.0, risk / risk_target - 1) + max(0.0, loss / loss_target - 1)
 
 
 def in_box(risk: float, loss: float) -> bool:

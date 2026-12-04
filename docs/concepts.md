@@ -50,14 +50,25 @@ mTOR inhibitor = yes*) and a non-zero true count, is answered from the released 
 withheld answer is read as the midpoint of 1..k−1. For a generalized release, a condition on a
 merged level or dropped variable is split uniformly.
 
-**Loss** is the **median relative error** $|\hat c - c| / c$ over the queries. The report also gives
-the mean relative error and the share of withheld answers, because the median can hide damage
-that affects a minority of queries.
+**Loss** is the **floored error**, averaged over the queries:
+
+$$\text{loss} = \operatorname{mean}\ \min\!\left(1,\ \frac{|\hat c - c|}{\max(c,\ 10)}\right)$$
+
+- Errors on counts of 10 or more are **relative**: 50 released as 55 costs 0.1.
+- Errors on counts below 10 are measured **against 10**, matching the 1–9 definition of a small
+  group. Withholding a count of 3 (read as 5) costs 0.2, not 0.67, so the protection itself is
+  not scored as a disaster.
+- Each answer costs **at most 1**: an answer off by more than the count itself is as useless as
+  no answer. Without the cap, one rare level answered by an even split (e.g. *belatacept = yes*,
+  true count 7, answered as half the cohort) would outweigh hundreds of good answers.
+
+It is a mean, so damage that hits a minority of queries still counts, and it reads as the
+average share of each answer that is wrong.
 
 ## Targets
 
 The default targets are the GIC-Recruit UH3 milestones: re-identification risk **< 1%** and
-accuracy loss **< 5%**. `frontier.recommend` picks the lowest-loss setting that meets both.
+accuracy loss **< 5%**, both measured as defined above. `frontier.recommend` picks the lowest-loss setting that meets both.
 If none does, it picks the setting closest to meeting them and says so.
 
 ## Caveats

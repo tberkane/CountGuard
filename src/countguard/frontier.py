@@ -13,7 +13,17 @@ import numpy as np
 
 from .cube import Cube, Schema
 from .mechanisms import RACE_COARSE, RACE_WHITE_OTHER, DiscreteGaussian, Generalize, Mechanism, Round, Suppress
-from .metrics import TARGET_LOSS, TARGET_RISK, Queries, accuracy_loss, assess, in_box, make_queries, privacy_from_dp
+from .metrics import (
+    TARGET_LOSS,
+    TARGET_RISK,
+    Queries,
+    accuracy_loss,
+    assess,
+    distance_to_target,
+    in_box,
+    make_queries,
+    privacy_from_dp,
+)
 
 DP_REPS = 20
 
@@ -141,7 +151,7 @@ def sweep(
             with ctx.Pool(min(nw, reps)) as pool:
                 rs = pool.map(_eval_dp_rep, jobs)
             risks = np.array([r[0]["risk"] for r in rs])
-            losses = np.array([r[1]["median_rel_error"] for r in rs])
+            losses = np.array([r[1]["loss"] for r in rs])
             p0, _, acct = rs[int(np.argsort(losses)[len(losses) // 2])]
             pt |= {
                 "risk": float(np.median(risks)),
@@ -162,7 +172,7 @@ def sweep(
             ks = _eval_exact(cube, m, q, threat, max(1, nw // 3))
             pt |= {
                 "risk": ks["risk"],
-                "loss": ks["loss"]["median_rel_error"],
+                "loss": ks["loss"]["loss"],
                 "certain": ks["certain"],
                 "strategy": ks["strategy"],
                 "params": _params(m),
@@ -210,8 +220,7 @@ def recommend(points: list[dict], risk_target: float = TARGET_RISK, loss_target:
     if inside:
         best = min(inside, key=lambda p: (p["loss"], p["risk"]))
         return {"id": best["id"], "in_box": True}
-    gap = lambda p: max(0.0, p["risk"] / risk_target - 1) + max(0.0, p["loss"] / loss_target - 1)
-    best = min(points, key=gap)
+    best = min(points, key=lambda p: distance_to_target(p["risk"], p["loss"], risk_target, loss_target))
     return {
         "id": best["id"],
         "in_box": False,

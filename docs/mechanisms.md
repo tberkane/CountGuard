@@ -63,6 +63,44 @@ so the zCDP guarantee is unchanged. The attacker is credited with a fresh consis
 fitted to the published rows only. Without noise the release is exact, and the reconstruction
 attack applies.
 
+## Recipes: composing a release as data
+
+A `Recipe` describes one composed release (generalize → DP noise → suppress) as plain data, so it
+can be saved, shared, scored and changed one step at a time:
+
+```python
+from countguard import Recipe, make_queries, moves, score
+
+r = Recipe(
+    groups={
+        "race": [
+            ["White"],
+            ["Black or African American"],
+            ["Asian", "American Indian or Alaska Native", "Native Hawaiian or Other Pacific Islander"],
+            ["cumulus__none"],
+        ]
+    },
+    drop=("sex",),
+    k=10,
+    rho=1.0,
+)
+score(r, cube, make_queries(cube))  # risk, loss, meets targets?
+for m in moves(r, cube.schema):
+    print(m.label)  # drop cni, restore sex, merge White + Black ..., k=15, less noise ρ=2, ...
+```
+
+- `groups` partitions a variable's levels; levels in one group are released as one level.
+- `drop` removes variables; `k` withholds counts below *k* (`None` = publish every count); `rho`
+  adds DP noise (`None` = exact).
+- `score` reports the median over 5 noise draws for a noisy recipe. Every recipe uses the same
+  seeded draws, so two recipes differ by their settings, not by luck.
+- `moves` lists every one-step change: drop or restore a variable, merge two groups or split one,
+  move *k* or the noise level one step.
+
+The same recipe file (JSON or YAML) drives the CLI: `countguard protect cohort.csv -o out.csv --recipe recipe.yaml`.
+The demo's **Build your own** mode is a front end on `score` and `moves`: it scores your recipe
+live and previews where every next move would land on the frontier.
+
 ## What the sweep shows on synthetic cohorts
 
 From the frontier shipped with the demo (`demo/data/`, synthetic seed 2, `known_support`
@@ -70,8 +108,9 @@ attacker; DP figures are medians over 20 noise draws):
 
 | | n = 285 | n = 20,000 |
 |---|---|---|
-| Suppression, k = 10 | risk 57.9%, loss 0%; 72 of 82 small groups forced | risk 5.9%, loss 0%; all 436 forced |
-| Suppression, k = 5 … 50 | risk 60% → 38%, loss 0% → 108% | risk 5.9% for every k (subtraction recovers every small group) |
-| Generalization, no race and no sex | risk 23.5%, loss 19.6% | risk 1.09%, loss 8.7% |
-| DP, ρ = 1 | risk 17.9%, loss 9.9% (closest to the targets) | risk 1.12%, loss 0.5% (just misses the risk target) |
-| Settings meeting both targets | none | DP ρ = 0.05 and 0.1 (risk 0.96–0.98%, loss 0.9–1.2%) |
+| Suppression, k = 10 | risk 57.9%, loss 10.9%; 72 of 82 small groups forced | risk 5.9%, loss 0.9%; all 436 forced |
+| Suppression, k = 5 … 50 | risk 60% → 38%, loss 2.9% → 61% | risk 5.9% for every k (subtraction recovers every small group), loss 0.1% → 7.2% |
+| Generalization, no race and no sex | risk 23.5%, loss 24.5% | risk 1.09%, loss 25.4% |
+| DP, ρ = 1 | risk 18.8%, loss 10.8% | risk 1.12%, loss 3.0% |
+| Closest to both targets | DP ρ = 0.5 (risk 17.2%, loss 13.8%) | DP ρ = 0.25 (risk 1.03%, loss 4.7%) |
+| Settings meeting both targets | none | none: DP risk stays near 1% even with heavy noise |

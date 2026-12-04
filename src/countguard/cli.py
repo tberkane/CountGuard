@@ -24,6 +24,7 @@ from .cube import Cube
 from .cumulus import UNSEEN, _load, read_table, release_to_table, write_table
 from .mechanisms import DiscreteGaussian, Generalize, Pipeline, Round, Suppress
 from .metrics import TARGET_LOSS, TARGET_RISK, accuracy_loss, assess, in_box, make_queries, privacy_from_attack
+from .recipe import Recipe
 from .synth import KIDNEY_VARS, MISSING, SUBCUBE_6, SUBCUBE_8, kidney_cohort
 
 SMALL = 10  # risk is always scored on true counts 1-9
@@ -190,8 +191,27 @@ def cmd_audit(args: argparse.Namespace) -> None:
     _emit(report, args)
 
 
+def load_recipe(path: str) -> Recipe:
+    """A recipe from a .json or .yaml file (see `countguard.recipe`)."""
+    text = Path(path).read_text()
+    if path.endswith((".yaml", ".yml")):
+        import yaml
+
+        data = yaml.safe_load(text)
+    else:
+        data = json.loads(text)
+    try:
+        return Recipe.from_dict(data)
+    except (TypeError, ValueError, AttributeError) as e:
+        raise SystemExit(f"error: bad recipe {path}: {e}") from None
+
+
 def build_pipeline(args: argparse.Namespace) -> Pipeline:
-    """Pipeline from the protect flags (generalize -> DP -> suppress/round)."""
+    """Pipeline from the protect flags (generalize -> DP -> suppress/round), or from --recipe."""
+    if getattr(args, "recipe", None):
+        if args.merge or args.drop or args.dp_rho or args.k is not None or args.round:
+            raise SystemExit("error: --recipe cannot be combined with --merge, --drop, --dp-rho, --k or --round")
+        return load_recipe(args.recipe).pipeline(seed=args.seed)
     merge: dict[str, dict[str, str]] = {}
     for spec in args.merge or []:
         try:
@@ -216,6 +236,11 @@ def cmd_protect(args: argparse.Namespace) -> None:
     df, names, levels = read_cohort(args.cohort, _vars(args.vars))
     cube = Cube.from_records(df, names, levels)
     pipe = build_pipeline(args)
+    if getattr(args, "recipe", None):
+        try:
+            load_recipe(args.recipe).validate(cube.schema)
+        except ValueError as e:
+            raise SystemExit(f"error: {e}") from None
     rel = pipe.apply(cube)
     tab = release_to_table(rel, min_cnt=1 if not rel.exact else None)
     write_table(tab, args.out)
@@ -235,7 +260,7 @@ def cmd_protect(args: argparse.Namespace) -> None:
             "risk": p.as_dict(),
             "loss": a,
             "targets": {"risk": TARGET_RISK, "loss": TARGET_LOSS},
-            "meets_targets": in_box(p.risk, a["median_rel_error"]),
+            "meets_targets": in_box(p.risk, a["loss"]),
         }
     _emit(report, args)
 
@@ -303,6 +328,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("protect", help="release a protected count table from patient-level data")
     cohort_args(p)
     p.add_argument("-o", "--out", required=True, help="protected table (.csv or .parquet)")
+    p.add_argument(
+        "--recipe", metavar="FILE", help="all three steps from a recipe file (.json/.yaml) instead of the flags"
+    )
     g = p.add_argument_group("1. generalize")
     g.add_argument("--merge", action="append", metavar="VAR:OLD=NEW", help="merge a level (repeatable)")
     g.add_argument("--drop", action="append", metavar="VAR", help="leave a variable out (repeatable)")

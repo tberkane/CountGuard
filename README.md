@@ -78,7 +78,7 @@ are scored), mechanisms, CLI and API reference.
 | `docs/` | documentation site (MkDocs) |
 | `reproduction/` | the original research code (unmodified) and scripts comparing it with CountGuard |
 | `benchmarks/` | attack benchmark, frontier sweep, generalization search |
-| `demo/` | a small local web page showing the precomputed privacy-utility frontier |
+| `demo/` | a small local web page: the precomputed privacy-utility frontier, and a build-your-own mode that scores composed releases live |
 
 ## Roadmap, contributing, security
 

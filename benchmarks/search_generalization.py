@@ -46,8 +46,7 @@ def ev(args):
         "drop": list(drops),
         "cells": int(rel.schema.n_cells),
         "risk": p.risk,
-        "loss": a["median_rel_error"],
-        "mean": a["mean_rel_error"],
+        "loss": a["loss"],
         "certain": p.certain,
         "small": p.small_groups,
     }
@@ -82,5 +81,5 @@ if __name__ == "__main__":
         )
         for a in par:
             print(
-                f"  race {a['race']} drop {','.join(a['drop']) or '-':45s} cells {a['cells']:5d} risk {100 * a['risk']:5.2f}% loss {100 * a['loss']:5.1f}% (mean {100 * a['mean']:6.1f}%) certain {a['certain']}/{a['small']}"
+                f"  race {a['race']} drop {','.join(a['drop']) or '-':45s} cells {a['cells']:5d} risk {100 * a['risk']:5.2f}% loss {100 * a['loss']:5.1f}% certain {a['certain']}/{a['small']}"
             )

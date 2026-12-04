@@ -65,6 +65,21 @@ Release a protected count table. Steps run in order and each is optional:
 | 2. differential privacy | `--dp-rho R`, `--dp-order 3`, `--seed S` (benchmarks only) |
 | 3. suppress / round | `--k K` (default 10 unless `--dp-rho`), `--round BASE`, `--show-range` ("1-9") |
 
+Or give all three steps at once with `--recipe FILE`, a [recipe](mechanisms.md#recipes-composing-a-release-as-data)
+in JSON or YAML:
+
+```yaml
+groups:
+  race:
+    - [White]
+    - [Black or African American]
+    - [Asian, American Indian or Alaska Native, Native Hawaiian or Other Pacific Islander]
+    - [cumulus__none]
+drop: [sex]
+k: 10
+rho: 1.0
+```
+
 `--audit` adds risk and accuracy loss for the release (`--threat` picks the attacker for exact
 releases).
 

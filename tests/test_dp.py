@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from countguard import SUBCUBE_8, Cube, kidney_cohort
+from countguard import SUBCUBE_8, Cube, Generalize, Pipeline, Suppress, kidney_cohort
 from countguard.mechanisms import DiscreteGaussian, workload
-from countguard.metrics import privacy
+from countguard.metrics import accuracy_loss, answer, make_queries, privacy
 from countguard.synth import LEVELS
 
 
@@ -29,3 +29,17 @@ def test_risk_definition():
     assert p.risk == pytest.approx(12 / 52) and p.certain == 6  # every small count recovered
     p5 = privacy(x, guess=np.full_like(x, 5))
     assert p5.risk == pytest.approx(5 / 52) and p5.certain == 0  # only the 5-patient group is right; 40 is not small
+
+
+def test_floored_loss_definition(cube8):
+    q = make_queries(cube8)
+    assert accuracy_loss(cube8, Pipeline().apply(cube8), q)["loss"] == 0.0  # exact release
+    rel = Suppress(10).apply(cube8)
+    truth = cube8.rows[q.rows].astype(float)
+    err = np.minimum(1, np.abs(answer(rel, q, cube8.schema) - truth) / np.maximum(truth, 10))
+    assert accuracy_loss(cube8, rel, q)["loss"] == pytest.approx(err.mean())
+    small = truth < 10
+    assert small.any() and np.all(err[small] <= 0.4)  # a withheld count (read as 5) costs at most 4/10
+    assert np.all(err[~small] == 0)  # counts of 10 or more are published exactly
+    worst = Pipeline(Generalize(drop=("sex",))).apply(cube8)  # every sex query answered by an even split
+    assert 0 < accuracy_loss(cube8, worst, q)["loss"] <= 1  # each answer costs at most 1

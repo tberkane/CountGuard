@@ -4,6 +4,26 @@ All notable changes to CountGuard are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, minor versions may change the API.
 
+## [Unreleased]
+
+### Added
+
+- **Recipes** (`countguard.recipe`): a composed release (variables dropped, race levels grouped,
+  DP noise, suppression threshold) as plain data, with `score` (median over seeded noise draws)
+  and `moves` (every one-step change). `countguard protect --recipe FILE`
+  reads one from JSON or YAML.
+- `metrics.distance_to_target`.
+- Demo: **Build your own** mode. Compose a release and see its risk and loss live, with every
+  next move previewed on the frontier. Results are cached on disk; `python -m demo.warm`
+  precomputes the likely recipes so the mode answers instantly during a demo.
+
+### Changed
+
+- **Accuracy loss** is the floored error: the mean over the feasibility queries of
+  min(1, |released − true| / max(true, 10)). `accuracy_loss` returns it as `loss`; the median and
+  mean relative error and the share withheld are removed.
+- Demo frontier recomputed with the new loss and seeded DP draws (same 21 rules).
+
 ## [0.1.1] - 2026-12-04
 
 ### Changed

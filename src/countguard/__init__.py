@@ -5,6 +5,7 @@ from .cube import Cube, Schema
 from .cumulus import read_table, release_to_table, write_table
 from .mechanisms import DiscreteGaussian, Generalize, Pipeline, PrivacyBudgetError, Release, Round, Suppress
 from .metrics import Privacy, accuracy_loss, assess, make_queries
+from .recipe import Move, Recipe, moves, score
 from .synth import KIDNEY_VARS, SUBCUBE_6, SUBCUBE_8, kidney_cohort
 
 __all__ = [
@@ -13,9 +14,11 @@ __all__ = [
     "DiscreteGaussian",
     "Generalize",
     "InfeasibleRelease",
+    "Move",
     "Pipeline",
     "Privacy",
     "PrivacyBudgetError",
+    "Recipe",
     "Release",
     "Round",
     "Schema",
@@ -24,9 +27,11 @@ __all__ = [
     "assess",
     "kidney_cohort",
     "make_queries",
+    "moves",
     "read_table",
     "release_to_table",
     "run_attack",
+    "score",
     "write_table",
     "KIDNEY_VARS",
     "SUBCUBE_6",

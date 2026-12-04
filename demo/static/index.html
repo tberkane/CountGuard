@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CountGuard</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/static/app.css?v=2026-12-04a">
+<link rel="stylesheet" href="/static/app.css?v=2026-12-04k">
 </head>
 <body>
 <header class="top">
@@ -18,24 +18,37 @@
   <div class="controls">
     <div class="ctl"><label>Synthetic cohort</label>
       <div class="seg" id="a-n"><button data-v="285" class="on">n = 285</button><button data-v="20000">n = 20,000</button></div></div>
-    <div class="ctl"><label>Mechanism</label><div class="seg" id="a-fam"></div></div>
-    <div class="ctl grow"><label id="a-slabel"></label><input type="range" id="a-slider" min="0" max="0" step="1"><div class="ticks" id="a-ticks"></div></div>
-    <button class="primary" id="a-rec" type="button">Recommend</button>
+    <div class="ctl"><label>Mode</label>
+      <div class="seg" id="a-mode"><button data-v="presets" class="on">Preset rules</button><button data-v="build">Build your own</button></div></div>
+    <div class="ctl presets-only"><label>Mechanism</label><div class="seg" id="a-fam"></div></div>
+    <div class="ctl grow presets-only"><label id="a-slabel"></label><input type="range" id="a-slider" min="0" max="0" step="1"><div class="ticks" id="a-ticks"></div></div>
+    <button class="primary presets-only" id="a-rec" type="button">Recommend</button>
+    <div class="ctl grow build-only" hidden><div class="timing" id="b-status"></div></div>
+    <button class="build-only" id="b-undo" type="button" hidden>Undo</button>
+    <button class="build-only" id="b-reset" type="button" hidden>Start over</button>
   </div>
 
   <div class="strip">
     <div class="stat"><div class="k">Small groups cracked</div><div class="v" data-c="certain">–</div></div>
     <div class="stat hero"><div class="k">Re-identification risk</div><div class="v" data-c="risk">–</div></div>
-    <div class="stat"><div class="k">Accuracy loss</div><div class="v" data-c="loss">–</div><div class="s">median relative error over 500 feasibility queries</div></div>
+    <div class="stat"><div class="k">Accuracy loss</div><div class="v" data-c="loss">–</div><div class="s">average error per query, relative to max(count, 10)</div></div>
   </div>
 
   <div class="combo">
     <div class="chartcard"><svg id="a-chart" class="chart combo" role="img" aria-label="Re-identification risk against accuracy loss for every release rule"></svg>
       <div class="legend" id="a-flegend"></div></div>
+    <aside class="panel basket build-only" hidden>
+      <div class="bsec"><h3>Race</h3>
+        <div class="chips" id="b-race"></div>
+        <button type="button" id="b-merge" disabled>Select levels to merge</button></div>
+      <div class="bsec"><h3>Variables <span class="hint">click to drop or restore</span></h3><div class="vgrid" id="b-vars"></div></div>
+      <div class="bsec"><h3>Withhold counts below k</h3><div class="seg small" id="b-k"></div></div>
+      <div class="bsec"><h3>DP noise <span class="hint">ρ: smaller = more noise</span></h3><div class="seg small" id="b-rho"></div></div>
+    </aside>
   </div>
 </section>
 
 </main>
-<script src="/static/app.js?v=2026-12-04a"></script>
+<script src="/static/app.js?v=2026-12-04k"></script>
 </body>
 </html>
